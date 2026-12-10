@@ -61,6 +61,7 @@ VAR s_index = 0
 VAR s_already_displayed_storylets = ""
 VAR s_requested_storylets = "" // Preselected list of storylet indices (for loading saved data)
 VAR s_skip_remaining = false // Necessary for composition to work properly
+VAR s_group_weight_factor = 1 // For adding a modifier to groups of weights
 === s_start_first_pass(-> storylets, n, save_data) ===
 ~s_is_first_pass = true
 ~s_total_weight = 0
@@ -89,6 +90,7 @@ VAR s_skip_remaining = false // Necessary for composition to work properly
 
 === function s(my_weight,cond) ===
 // Specify weight and selection condition for storylet 
+~my_weight = my_weight*s_group_weight_factor
 ~s_index += 1 // include *all* choices, for saving purposes
 {
 - not cond:
@@ -144,6 +146,14 @@ VAR s_skip_remaining = false // Necessary for composition to work properly
 ~return saved ? "[{x}]"
 
 
+// Group weights (call as thread)
 
+=== weighted_group(-> events_thread, new_group_weight_factor) ===
+// Wrap thread of events with a group weight modifier
+~temp previous_factor = s_group_weight_factor
+~s_group_weight_factor = previous_factor * new_group_weight_factor
+<- events_thread
+~s_group_weight_factor = previous_factor
+-> DONE
 
 
